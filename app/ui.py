@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from contextlib import closing
 from pathlib import Path
 
 # Cho phép `streamlit run app/ui.py` import package `app`.
@@ -116,8 +117,19 @@ st.markdown(
     }
     [data-testid="stChatInputSubmitButton"]:disabled { background: var(--tb-orange-tint); opacity: 1; }
 
+    [data-testid="stButton"] button:focus-visible, [data-testid="stChatInput"]:focus-within {
+      outline: 2px solid var(--tb-ink); outline-offset: 4px;
+    }
+    @media (max-width: 640px) {
+      .tb-hero { padding: 0 0 .5rem; }
+      .tb-hero svg { width: 52px; height: 52px; }
+      .tb-hero h1 { font-size: 1.55rem; }
+      .st-key-tb-header [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; }
+      .st-key-tb-header [data-testid="stColumn"] { min-width: 0; flex: 1; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      [data-testid="stButton"] button { transition: none; }
+      [data-testid="stButton"] button, [data-testid="stButton"] button:hover,
+      [data-testid="stButton"] button:active { transition: none; transform: none; }
     }
     </style>
     """,
@@ -141,8 +153,12 @@ def load_streamlit_secrets() -> None:
 
 
 load_streamlit_secrets()
-settings = get_settings()
-setup_logging(settings)
+try:
+    settings = get_settings()
+    setup_logging(settings)
+except (ValueError, OSError):
+    st.error("Cấu hình chưa hợp lệ. Kiểm tra lại các giá trị trong .env rồi khởi động lại ứng dụng.")
+    st.stop()
 
 
 @st.cache_resource(show_spinner="Đang khởi tạo chatbot...")
@@ -151,12 +167,12 @@ def get_pipeline() -> RAGPipeline:
 
 
 @st.cache_data(ttl=30, show_spinner=False)
-def qdrant_status() -> tuple[bool, int, str]:
+def qdrant_status() -> tuple[bool, int]:
     try:
-        client = make_client(settings, timeout=3)
-        return True, count_chunks(client, settings.qdrant_collection), ""
-    except Exception as e:  # noqa: BLE001
-        return False, 0, str(e)
+        with closing(make_client(settings, timeout=3)) as client:
+            return True, count_chunks(client, settings.qdrant_collection)
+    except Exception:
+        return False, 0
 
 
 def friendly_error(e: Exception) -> str:
@@ -171,11 +187,12 @@ def friendly_error(e: Exception) -> str:
             return "Không kết nối được tới OpenAI. Kiểm tra mạng."
     except ImportError:
         pass
-    return f"Đã có lỗi xảy ra: {e}"
+    return "Chưa thể trả lời lúc này. Vui lòng thử lại hoặc kiểm tra kết nối dịch vụ."
 
 
 def new_conversation() -> None:
     st.session_state.messages = []
+    st.session_state.pop("pending_question", None)
 
 
 def ask(question: str) -> None:
@@ -184,7 +201,7 @@ def ask(question: str) -> None:
 
 
 # ---------------- Sidebar: thông tin hệ thống ----------------
-ok, n_chunks, err = qdrant_status()
+ok, n_chunks = qdrant_status()
 st.logo(LOGO, icon_image=LOGO_ICON, size="large")
 with st.sidebar:
     st.button(
@@ -195,8 +212,7 @@ with st.sidebar:
         if ok:
             st.success(f"Qdrant: đã kết nối · `{settings.qdrant_collection}`: **{n_chunks}** chunk")
         else:
-            st.error(f"Qdrant: không kết nối được tới `{settings.qdrant_url}`")
-            st.caption(err[:300])
+            st.error("Chưa kết nối được với Qdrant.")
         st.caption(f"Model: `{settings.openai_chat_model}` · Top-k: {settings.retrieval_top_k}")
         if settings.rerank_enabled:
             st.caption(
@@ -215,20 +231,22 @@ if not ok:
         "Qdrant chưa chạy. Khởi động bằng `docker compose up -d qdrant` "
         "(hoặc `docker compose up -d` để chạy cả app)."
     )
-    st.stop()
-if n_chunks == 0:
+elif n_chunks == 0:
     st.warning(
         "Chưa có tài liệu nào được nạp. Đặt file PDF/DOCX/TXT vào thư mục `data/` rồi chạy:\n\n"
         "`docker compose run --rm app python -m app.ingest --path data/`"
     )
+if not ok or n_chunks == 0:
+    st.button("Kiểm tra lại", icon=":material/refresh:", on_click=qdrant_status.clear)
     st.stop()
 
 # ---------------- Chat ----------------
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-typed = st.chat_input("Hỏi về tài khoản, thẻ, tiết kiệm, chuyển tiền...")
-question = typed or st.session_state.pop("pending_question", None)
+typed = st.chat_input("Bạn muốn hỏi gì về TeachBank?")
+pending = st.session_state.pop("pending_question", None)
+question = (typed or pending or "").strip()
 
 if not st.session_state.messages and not question:
     # Màn hình trống: lời chào + câu hỏi gợi ý.
@@ -246,8 +264,8 @@ if not st.session_state.messages and not question:
                 q, icon=icon, key=f"suggest_{i}", use_container_width=True, on_click=ask, args=(q,)
             )
     st.markdown(
-        '<p class="tb-note">Thông tin chỉ mang tính tham khảo. Hotline hỗ trợ 24/7: '
-        "<b>1900 1234</b>.</p>",
+        '<p class="tb-note">TeachBank là ngân hàng giả lập. '
+        "Vui lòng không nhập thông tin cá nhân, mật khẩu hoặc mã OTP.</p>",
         unsafe_allow_html=True,
     )
 else:
@@ -266,26 +284,53 @@ def chat_bubble(role: str, key: str):
     return message.container(key=f"tbmsg-{role}-{key}")
 
 
+def show_sources(sources: list[str]) -> None:
+    if sources:
+        with st.expander("Tài liệu đã tra cứu", icon=":material/menu_book:"):
+            for source in sources:
+                st.text(source)
+
+
+def source_labels(pipeline: RAGPipeline) -> list[str]:
+    trace = pipeline.last_trace
+    labels = []
+    for item in trace.selected if trace else []:
+        if not item.get("source"):
+            continue
+        label = Path(item["source"]).name
+        if item.get("page"):
+            label += f" · Trang {item['page']}"
+        if item.get("effective_date"):
+            label += f" · Hiệu lực {item['effective_date']}"
+        if label not in labels:
+            labels.append(label)
+    return labels
+
+
 for i, m in enumerate(st.session_state.messages):
     with chat_bubble(m["role"], str(i)):
         st.markdown(m["content"])
+        show_sources(m.get("sources", []))
 
 if question:
-    history = list(st.session_state.messages)
-    st.session_state.messages.append({"role": "user", "content": question})
+    history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
     with chat_bubble("user", "new"):
         st.markdown(question)
 
     with chat_bubble("assistant", "new"):
         try:
             pipeline = get_pipeline()
-            answer = st.write_stream(pipeline.stream(question, history))
+            with st.spinner("Đang tra cứu tài liệu TeachBank…"):
+                answer = st.write_stream(pipeline.stream(question, history))
+            if not answer:
+                raise ValueError("Empty response")
+            sources = source_labels(pipeline)
+            show_sources(sources)
         except Exception as e:  # noqa: BLE001
-            logger.exception("Lỗi khi trả lời")
-            answer = None
+            logger.error("Lỗi khi trả lời (%s)", type(e).__name__)
             st.error(friendly_error(e))
-
-    if answer:
-        st.session_state.messages.append({"role": "assistant", "content": str(answer)})
-    else:
-        st.session_state.messages.pop()  # bỏ câu hỏi lỗi để lịch sử không lệch
+        else:
+            st.session_state.messages.extend([
+                {"role": "user", "content": question},
+                {"role": "assistant", "content": str(answer), "sources": sources},
+            ])
