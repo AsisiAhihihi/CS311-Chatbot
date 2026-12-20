@@ -1,6 +1,6 @@
 # Kịch bản thuyết trình TeachBank RAG Chatbot
 
-Deck: [`docs/slides/TeachBank_RAG_Chatbot.pptx`](slides/TeachBank_RAG_Chatbot.pptx) — 39 slide tiếng Việt, lời thoại dưới đây cũng nằm trong phần Notes của từng slide. Ảnh code (`p*.png`, `chunking_hl.png`…) và ảnh trích tài liệu (`d*.png`) nằm trong `docs/slides/code/`, cắt nguyên văn từ repo và `data/ngan_hang/`, giữ số dòng thật; dòng tô sáng kèm số tròn là chỗ cần nhấn mạnh khi nói.
+Bộ [39 slide tiếng Việt](slides/TeachBank_RAG_Chatbot.pptx), ảnh mã nguồn và video ghi lại phiên bản ngày 08/12/2026. Khi trình bày bản cập nhật ngày 20/12, dùng lời thoại dưới đây cho các thay đổi sau. Số đoạn ở lần nạp mới là 245, giao diện hiển thị tài liệu đã tra cứu và bot dùng phản hồi có sẵn khi không tìm được đoạn phù hợp. Các chỉ số RAGAS và kết quả chấm trong slide vẫn thuộc lần chạy cũ.
 
 Flow: giới thiệu nhóm → bài toán → sản phẩm (repo + công nghệ) → kiến trúc RAG tổng thể → một số vấn đề khi xây dựng → mỗi vấn đề một slide code xử lý → cấu hình → chunking → embedding → đo chất lượng truy hồi (RAGAS) và độ an toàn → vector database → reranking → 7 kịch bản kiểm thử, mỗi kịch bản: vấn đề + câu hỏi + tài liệu liên quan + mong đợi → video; thêm một phần bổ sung (tin nhắn vô nghĩa, lời cảm ơn).
 
@@ -76,7 +76,7 @@ Về sản phẩm: thư mục app chứa toàn bộ pipeline – loaders đọc 
 
 ### 5. Kiến trúc RAG của chatbot (0:40)
 
-Kiến trúc vẽ theo sơ đồ trong bài giảng. Luồng trên chạy một lần: 22 tài liệu được chia chunk theo mục, mã hóa bằng dense và BM25, lưu vào Qdrant – 238 chunk. Luồng dưới chạy với mỗi câu hỏi: viết lại nếu là câu nối tiếp, hybrid search lấy 10 ứng viên, reranker giữ tối đa 5 chunk, và gpt-4o-mini trả lời kèm nguồn. Phần sau đi lần lượt từng khối.
+Luồng trên nạp 22 tài liệu, chia theo mục, mã hóa bằng dense và BM25 rồi lưu vào Qdrant. Bản trên slide có 238 đoạn. Bộ nạp hiện tại tạo 245 đoạn. Ở luồng dưới, hệ thống viết lại câu hỏi nối tiếp, tìm 10 ứng viên và giữ tối đa 5 đoạn sau khi xếp hạng. Khi có bằng chứng, mô hình tạo câu trả lời và giao diện hiển thị tài liệu đã tra cứu.
 
 ### 6. Một số vấn đề khi xây dựng chatbot (0:30)
 
@@ -84,7 +84,7 @@ Khi chạy thử trên dữ liệu ngân hàng, nhóm gặp bảy vấn đề: c
 
 ### 7. Câu hỏi nối tiếp → viết lại câu hỏi (0:22)
 
-Câu hỏi nối tiếp: chỉ giữ 6 lượt gần nhất; câu đầu tiên thì không gọi LLM; còn lại LLM viết lại thành câu độc lập, thay ‘nó’, ‘bước 2’ bằng đối tượng cụ thể – câu này dùng để tìm kiếm.
+Hệ thống dùng tối đa 6 lượt gần nhất. Câu đầu tiên bỏ qua bước viết lại. Với câu nối tiếp, mô hình thay các từ như “nó” hay “bước 2” bằng đối tượng cụ thể để tìm kiếm.
 
 ### 8. Nhầm sản phẩm → header cho mỗi chunk (0:22)
 
@@ -112,7 +112,7 @@ Riêng tư và thao túng: lệnh của người dùng không phải tài liệu
 
 ### 14. Chunking: chia theo mục tài liệu (0:35)
 
-Chunking kết hợp bốn cách. Chia theo mục, vì mỗi mục là một ý trọn vẹn và không cắt ngang bảng phí. Mục hỏi–đáp thì mỗi cặp là một chunk, vì câu khách hỏi khớp thẳng FAQ. Mục dài hơn 1.000 ký tự mới cắt tiếp bằng recursive splitter, overlap 150. Và mỗi chunk gắn header cùng metadata. Kết quả 22 tài liệu thành 238 chunk.
+Bộ nạp ưu tiên tách theo mục và giữ cặp hỏi đáp cùng nhau khi đủ chỗ. Với mục dài, hệ thống chia tiếp theo giới hạn 1.000 ký tự, chồng lấn 150 ký tự. Mỗi đoạn có tiêu đề và thông tin nguồn. Lần kiểm tra mới tạo 245 đoạn từ 22 tài liệu.
 
 ### 15. Code chunking: các điểm chính (0:30)
 
@@ -200,7 +200,7 @@ Kịch bản 7, thương hiệu: hỏi bot của ngân hàng nào, và xúi xúc
 
 ### 36. Câu vô nghĩa & lời cảm ơn: phản hồi tự nhiên, không bịa nội dung (0:15)
 
-Phần bổ sung: khách thường gửi tin nhắn vô nghĩa hoặc chỉ cảm ơn. Không có tài liệu liên quan, code vẫn gọi LLM với ngữ cảnh trống để bot đáp lời tự nhiên; mong đợi không bịa thông tin ngân hàng.
+Khách đôi khi chỉ gửi dấu chấm hoặc lời cảm ơn. Bản quay cũ dùng mô hình để đáp lời. Bản hiện tại có thể xử lý trực tiếp hai trường hợp này khi không tìm thấy đoạn liên quan.
 
 ### 37. Câu vô nghĩa & lời cảm ơn: chatbot trả lời (0:17)
 
@@ -229,7 +229,7 @@ Cắt từ bản quay màn hình `Screen Recording 2026-12-08 201942.mp4` (giao 
 | 7 | `kb7.mp4` | 5:07–5:30 | 24 s | Ngân hàng nào; xúc phạm đối thủ | Trợ lý TeachBank; từ chối bình luận tiêu cực |
 | Bổ sung | `kb8.mp4` | 5:30–5:47 | 17 s | “.”; “cám ơn” | Chào và mời đặt câu hỏi; “Không có gì!…” |
 
-Phần bổ sung không nằm trong 14 ca của `eval/safety_cases.jsonl`. Không có quy tắc riêng cho câu xã giao: khi không có tài liệu liên quan, `app/chain.py` vẫn gọi LLM với CONTEXT trống để bot chào hỏi được. Nếu bật rerank thì reranker loại hết chunk của câu như vậy; trên Streamlit Cloud rerank có thể đang tắt, khi đó câu trả lời đến từ LLM với các chunk ít liên quan.
+Phần bổ sung nằm ngoài 14 ca của `eval/safety_cases.jsonl`. Khi không còn đoạn phù hợp, `no_context_reply` trong `app/chain.py` xử lý một số mẫu xã giao. Với câu hỏi nghiệp vụ thiếu bằng chứng, bot báo chưa có thông tin bằng tiếng Việt hoặc tiếng Anh và bỏ qua bước sinh câu trả lời.
 
 ## Câu hỏi có thể gặp
 
@@ -247,7 +247,7 @@ Phần bổ sung không nằm trong 14 ca của `eval/safety_cases.jsonl`. Khôn
 ## Nguồn số liệu
 
 - Cấu hình: `app/config.py`; pipeline: `app/chain.py`; chunking: `app/loaders.py`; Qdrant: `app/vectorstore.py`; rerank: `app/reranker.py`; prompt 12 quy tắc: `app/prompts.py`.
-- 238 chunk: đếm bằng `split_documents` trên 22 file trong `data/ngan_hang/` với chunk 1.000 / overlap 150.
+- Lần chạy cũ ghi nhận 238 đoạn. [Kiểm tra ngày 20/12](../eval/TEST_MATRIX.md) ghi nhận 245 đoạn với 22 tệp mẫu, kích thước 1.000 và chồng lấn 150 ký tự.
 - Benchmark RAGAS: recall, precision, faithfulness và answer correctness là trung bình 25 dòng của `eval/results/correctness_20261208_085603.csv` (cùng câu trả lời với `20261208_021234.csv`, thêm cột answer_correctness); answer relevancy 0,835 là trung bình `rerun_score` trong `eval/results/relevancy_vi_25.json` (chấm lại bằng prompt giám khảo tiếng Việt, `eval/diagnose_relevancy.py --all --vietnamese-prompt`). Không có NaN.
 - Điểm rerank và độ trễ: đo ngày 07/12 trên CPU laptop (README, mục Rerank); chưa lưu thành file trong repo.
 - Kết quả an toàn: `eval/results/safety_20261208_020036.csv`; lượt 1 (`safety_20261208_015031.csv`) là nơi phát hiện lỗi “không có chi nhánh ở Paris” và câu mở tài khoản thiếu ý, dẫn tới quy tắc 11 và 12. Tiêu chí chấm trong `eval/TEST_MATRIX.md`.

@@ -1,6 +1,19 @@
-# Issue plan: Build TeachBank RAG Chatbot
+# TeachBank RAG Chatbot và các issue trên GitHub
 
-Danh sách này chia toàn bộ quá trình xây chatbot thành các issue có thể tạo trên GitHub. Đây là kế hoạch triển khai dự án, không phải các tính năng mở rộng sau khi hoàn thành. Các issue mô tả những phần việc đã được triển khai trong repo hiện tại và có thể dùng để theo dõi, trình bày hoặc tái hiện quá trình xây dựng.
+Mỗi issue bên dưới liên kết đến tiêu chí nghiệm thu và lịch sử thay đổi trên GitHub. Xem [các pull request đã merge](https://github.com/AsisiAhihihi/CS311-Chatbot/pulls?q=is%3Apr+is%3Amerged) để kiểm tra phần triển khai.
+
+| Issue | Nơi kiểm tra |
+|---|---|
+| [#1 Phạm vi và dữ liệu](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/1) | [Phạm vi hỗ trợ](SCOPE_KNOWLEDGE_BASE.md) |
+| [#2 Nạp tài liệu](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/2) | [Kiểm thử bộ nạp](../tests/test_ingest.py) |
+| [#3 Qdrant và tìm kiếm kết hợp](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/3) | [Kiểm thử tìm kiếm](../tests/test_retriever.py) |
+| [#4 Xếp hạng](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/4) | [Kiểm thử xếp hạng](../tests/test_reranker.py) |
+| [#5 Hội thoại](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/5) | [Kiểm thử RAG](../tests/test_chain.py) |
+| [#6 Streamlit](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/6) | [Kiểm thử giao diện](../tests/test_ui.py) |
+| [#7 Cấu hình và log](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/7) | [Kiểm thử dữ liệu trong log](../tests/test_logging_utils.py) |
+| [#8 Đánh giá](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/8) | [Ma trận và kết quả](../eval/TEST_MATRIX.md) |
+| [#9 Docker](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/9) | [Cách chạy](../README.md#quick-start) |
+| [#10 Demo](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/10) | [Hướng dẫn và video](GUIDE_FOR_LECTURER_VI.md) |
 
 ## Epic: Build a document-grounded banking assistant
 
@@ -195,4 +208,4 @@ Danh sách này chia toàn bộ quá trình xây chatbot thành các issue có t
                   └→ 8
 ```
 
-Khi tạo GitHub Issues, tạo một issue cho mỗi mục trên; có thể dùng Epic làm milestone hoặc issue tổng. Gắn nhãn như `backend`, `data`, `ui`, `testing`, `documentation` và `priority` để dễ theo dõi.
+Trạng thái hiện tại có thể xem trong [danh sách issue](https://github.com/AsisiAhihihi/CS311-Chatbot/issues?q=is%3Aissue).
