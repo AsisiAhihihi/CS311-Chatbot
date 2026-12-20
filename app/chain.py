@@ -214,8 +214,9 @@ class RAGPipeline:
     @staticmethod
     def _log(trace: TurnTrace) -> None:
         payload = {
-            "question": trace.question,
-            "rewritten": trace.rewritten,
+            # Câu hỏi có thể chứa thông tin cá nhân. Chỉ giữ văn bản trong trace của phiên.
+            "question_chars": len(trace.question),
+            "rewritten_chars": len(trace.rewritten),
             "not_found": trace.not_found,
             "candidates": trace.candidates,
             "latency_ms": {k: round(v, 1) for k, v in trace.latency_ms.items()},

@@ -11,5 +11,8 @@ baseRadius = "12px"
 font = "'Be Vietnam Pro':https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap"
 headingFontWeights = [700, 700, 700, 700, 700, 700]
 
+[client]
+showErrorDetails = "none"
+
 [theme.sidebar]
 backgroundColor = "#FFFFFF"
