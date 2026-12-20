@@ -91,7 +91,8 @@ def make_pdf():
 
         c = canvas.Canvas(str(path), pagesize=A4)
         for text in pages:
-            c.drawString(72, 750, text)
+            for i, line in enumerate(text.splitlines()):
+                c.drawString(72, 750 - 16 * i, line)
             c.showPage()
         c.save()
         return path

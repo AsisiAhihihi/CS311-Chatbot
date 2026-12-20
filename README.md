@@ -82,6 +82,20 @@ Open [http://localhost:8501](http://localhost:8501). On macOS/Linux, use `cp .en
 
 OpenAI API calls may incur charges. Do not put API keys, customer data, or confidential information in the repository or demo.
 
+### Repeat ingestion and migration
+
+**Use separate Qdrant collections for independent datasets.** File and directory IDs depend only on normalized absolute paths. They cannot distinguish hosts, containers, or different volumes mounted at the same path. Two deployments using `/app/data` in a shared collection could overwrite or prune each other's points. Keep mount paths stable within each dataset. Ingestion keeps the original relative `source` for citations, so distinct paths can share a display name.
+
+By default, ingestion keeps deleted files in the index. `--prune` removes missing files only within a successfully scanned and ingested directory. A single-file run never prunes. An unreadable directory aborts the scan before any writes.
+
+Ingestion rejects a requested file or directory before accessing the collection if that path or any parent is a symlink, Windows junction or other reparse point. When scanning a directory, it skips links inside the tree and protects their original paths and descendants from pruning even if a link now points elsewhere.
+
+For new or changed files, ingestion checks the bytes it parses against the initial file hash. A mismatch or invalid UTF-8 in a TXT file fails that file and preserves the previous points. Only explicit dates in the opening lines or the recognized document footer supply document-wide effective dates. Dates inside sections stay in the section text.
+
+Older points with only a relative source have no verifiable root. Ingestion leaves them untouched and reports a matching path as failed, even if the content hashes agree. It checks possible relative names from parent directories, so an unrelated legacy name can also block a file. To migrate, index the authoritative source trees into a **separate empty collection**, verify the results, then switch readers. Keep the original collection for rollback. `--recreate` deletes the entire selected collection.
+
+Run one ingestion writer per collection. Replacement writes new chunks before deleting the old points. Readers can briefly see both versions or a partial batch. On a write error, ingestion attempts to remove only newly written points. An interruption or failed cleanup can leave mixed or incomplete versions visible until the next successful run over the same files.
+
 ## Evaluation
 
 ```powershell
