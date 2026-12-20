@@ -7,9 +7,11 @@ The chatbot retrieves information from the TeachBank knowledge base before answe
 See [chatbot scope and sample knowledge base](docs/SCOPE_KNOWLEDGE_BASE.md) for topic coverage, limitations, sources and representative questions.
 
 <p align="center">
-  <img src="docs/images/man-hinh-chao.jpg" alt="TeachBank chatbot welcome screen" width="48%" />
-  <img src="docs/images/dang-chat.jpg" alt="TeachBank chatbot conversation screen" width="48%" />
+  <img src="docs/images/teachbank-welcome.png" alt="TeachBank welcome screen with six suggested questions" width="48%" />
+  <img src="docs/images/teachbank-sources.png" alt="Sample response with the source file and effective date expanded" width="48%" />
 </p>
+
+The screenshots show the Streamlit UI with a simulated reply. See the [mobile view](docs/images/teachbank-mobile.png) and the [demo guide](docs/GUIDE_FOR_LECTURER_VI.md) for clips from an earlier live run.
 
 ## Features
 
@@ -18,7 +20,7 @@ See [chatbot scope and sample knowledge base](docs/SCOPE_KNOWLEDGE_BASE.md) for 
 - Reranks retrieved passages with a multilingual cross-encoder running locally.
 - Rewrites follow-up questions using the current conversation history.
 - Streams answers in Vietnamese or English through a Streamlit interface.
-- Writes local logs with selected sources, latency, token usage, and estimated cost.
+- Displays retrieved sources, page numbers and effective dates when available. Local logs include retrieval scores, latency, token usage and estimated chat cost. Raw questions and rewritten queries stay out of the turn log.
 - Includes unit tests, a RAGAS question set, and safety evaluation cases.
 
 ## Tech stack
@@ -131,10 +133,11 @@ Run one ingestion writer per collection. Replacement writes new chunks before de
 ## Evaluation
 
 ```powershell
-# Unit tests use mock LLMs and embeddings; they do not call OpenAI
+# In a Python virtual environment
+python -m pip install -r requirements.txt -r requirements-dev.txt
+# Unit tests and dataset checks do not call OpenAI
 python -m pytest -q
-
-# Validate the safety case format without calling OpenAI
+python -m eval.run_ragas --dry-run
 python -m eval.run_safety --dry-run
 ```
 
@@ -158,7 +161,10 @@ docker-compose.yml    application + Qdrant
 - [Lecturer guide and demo instructions](docs/GUIDE_FOR_LECTURER_VI.md)
 - [Presentation slides](docs/slides/TeachBank_RAG_Chatbot.pptx) · [Presentation script](docs/presentation-script-vi.md)
 - [Evaluation and safety test matrix](eval/TEST_MATRIX.md)
-- [Planned issue roadmap](docs/ROADMAP_ISSUES.md)
+- [Issue roadmap and GitHub links](docs/ROADMAP_ISSUES.md)
+- [Eight short demo clips](docs/slides/video/) embedded in the slides
+
+The full source recording uses Git LFS. If your checkout contains only a pointer, run `git lfs install --local` and `git lfs pull`. The app, short clips and slides work without the full recording.
 
 ## Limitations
 
@@ -166,6 +172,7 @@ docker-compose.yml    application + Qdrant
 - Scanned PDFs are not supported by OCR.
 - The chatbot does not authenticate users, access accounts, or perform transactions.
 - Conversation history exists only in the current Streamlit session.
+- Retrieval can miss a relevant passage. The source panel lists the retrieved documents and does not verify individual claims. The assistant uses a local fallback when no passages survive filtering.
 
 ## License
 
