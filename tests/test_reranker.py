@@ -9,7 +9,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
 from app.chain import RAGPipeline
-from app.prompts import NO_RELEVANT_CONTEXT, NOT_FOUND_VI
+from app.prompts import NOT_FOUND_VI
 from app.reranker import FastEmbedCrossEncoder, Reranker, build_reranker
 from app.retriever import ScoredDoc
 from tests.test_chain import StubRetriever
@@ -100,25 +100,15 @@ def test_pipeline_fetches_candidates_then_reranks(settings):
     assert {"retrieve", "rerank", "generate"} <= set(trace.latency_ms)
 
 
-class RecordingLLM(GenericFakeChatModel):
-    """LLM giả ghi lại system prompt của lần gọi cuối."""
-
-    last_system: str = ""
-
-    def _stream(self, messages, *args, **kwargs):
-        self.last_system = messages[0].content
-        yield from super()._stream(messages, *args, **kwargs)
-
-
-def test_all_candidates_below_threshold_answers_with_empty_context(settings):
-    llm = RecordingLLM(messages=iter([AIMessage(content="Xin lỗi, mình chưa có thông tin này.")]))
+def test_all_candidates_below_threshold_skip_generation(settings):
+    llm = GenericFakeChatModel(messages=iter([]))
     reranker = Reranker(OverlapEncoder(), top_n=3, score_threshold=0.5)
     p = RAGPipeline(settings, llm, StubRetriever(CANDIDATES), reranker)
-    assert p.answer("Giá vàng SJC hôm nay bao nhiêu?", []) == "Xin lỗi, mình chưa có thông tin này."
+    assert p.answer("Giá vàng SJC hôm nay bao nhiêu?", []) == NOT_FOUND_VI
     assert p.last_trace.not_found and p.last_trace.candidates == 4
     assert p.last_trace.contexts == []
-    assert NO_RELEVANT_CONTEXT in llm.last_system
-    assert "Visa Platinum" not in llm.last_system  # chunk dưới ngưỡng không lọt vào prompt
+    assert "generate" not in p.last_trace.latency_ms
+    assert "Không có gì" in p.answer("Cám ơn!", [])
 
 
 def test_no_candidates_skips_reranker(settings):
