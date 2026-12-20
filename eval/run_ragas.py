@@ -24,13 +24,22 @@ RESULTS_DIR = Path(__file__).parent / "results"
 
 def load_dataset(path: Path) -> list[dict[str, str]]:
     rows = []
+    seen = set()
     for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
         row = json.loads(line)
-        if not row.get("question") or not row.get("ground_truth"):
+        if not isinstance(row, dict) or not all(
+            isinstance(row.get(k), str) and row[k].strip() for k in ("question", "ground_truth")
+        ):
             raise ValueError(f"Dòng {i} thiếu 'question' hoặc 'ground_truth'")
+        key = " ".join(row["question"].casefold().split())
+        if key in seen:
+            raise ValueError(f"Dòng {i} trùng câu hỏi")
+        seen.add(key)
         rows.append(row)
+    if not rows:
+        raise ValueError("Dataset rỗng")
     return rows
 
 
@@ -38,7 +47,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Đánh giá RAG bằng RAGAS")
     parser.add_argument("--dataset", type=Path, default=Path(__file__).parent / "dataset.jsonl")
     parser.add_argument("--limit", type=int, default=None, help="Chỉ chạy N câu đầu")
+    parser.add_argument("--dry-run", action="store_true", help="Chỉ kiểm tra bộ câu hỏi")
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be positive")
+    rows = load_dataset(args.dataset)[: args.limit]
+    if args.dry_run:
+        print(f"Valid: {len(rows)} question/reference pairs")
+        return
 
     settings = get_settings()
     setup_logging(settings)
@@ -59,12 +75,11 @@ def main() -> None:
         LLMContextRecall,
     )
 
-    rows = load_dataset(args.dataset)[: args.limit]
     pipeline = build_pipeline(settings)
 
     samples = []
     for i, row in enumerate(rows, 1):
-        logger.info("[%d/%d] %s", i, len(rows), row["question"])
+        logger.info("RAGAS [%d/%d]", i, len(rows))
         answer = pipeline.answer(row["question"], history=[])
         contexts = pipeline.last_trace.contexts if pipeline.last_trace else []
         samples.append(
