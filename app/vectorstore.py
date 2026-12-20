@@ -82,6 +82,20 @@ def make_vectorstore(
     embeddings: Embeddings,
     sparse_embeddings: SparseEmbeddings,
 ) -> QdrantVectorStore:
+    # LangChain mặc định gửi một đoạn thử tới API ngay cả khi đã biết số chiều.
+    # Kiểm tra cả cấu hình IDF trước khi đọc hoặc ghi vào collection có sẵn.
+    params = client.get_collection(settings.qdrant_collection).config.params
+    dense = params.vectors.get(DENSE_VECTOR_NAME) if isinstance(params.vectors, dict) else None
+    sparse = (params.sparse_vectors or {}).get(SPARSE_VECTOR_NAME)
+    if (
+        not dense or dense.distance != models.Distance.COSINE
+        or dense.size != embedding_dim(settings, embeddings)
+        or not sparse or sparse.modifier != models.Modifier.IDF
+    ):
+        raise ValueError(
+            "Collection không khớp với dense cosine và sparse BM25/IDF. "
+            "Kiểm tra model embedding hoặc nạp dữ liệu vào collection mới."
+        )
     return QdrantVectorStore(
         client=client,
         collection_name=settings.qdrant_collection,
@@ -90,6 +104,7 @@ def make_vectorstore(
         retrieval_mode=RetrievalMode.HYBRID,
         vector_name=DENSE_VECTOR_NAME,
         sparse_vector_name=SPARSE_VECTOR_NAME,
+        validate_collection_config=False,
     )
 
 
