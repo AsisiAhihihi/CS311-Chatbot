@@ -4,6 +4,8 @@
 
 The chatbot retrieves information from the TeachBank knowledge base before answering. When the documents do not provide relevant information, it is instructed to state that limitation instead of guessing. TeachBank and the accompanying documents are fictional materials created for an academic project.
 
+See [chatbot scope and sample knowledge base](docs/SCOPE_KNOWLEDGE_BASE.md) for topic coverage, limitations, sources and representative questions.
+
 <p align="center">
   <img src="docs/images/man-hinh-chao.jpg" alt="TeachBank chatbot welcome screen" width="48%" />
   <img src="docs/images/dang-chat.jpg" alt="TeachBank chatbot conversation screen" width="48%" />
