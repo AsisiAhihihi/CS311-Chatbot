@@ -7,6 +7,7 @@ import logging
 import re
 import time
 from collections.abc import Iterator
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,7 +18,7 @@ from app.config import Settings
 from app.logging_utils import estimate_cost
 from app.prompts import (
     ANSWER_PROMPT,
-    NO_RELEVANT_CONTEXT,
+    BANK_NAME,
     NOT_FOUND_EN,
     NOT_FOUND_VI,
     REWRITE_PROMPT,
@@ -36,6 +37,8 @@ def detect_question_language(text: str) -> str:
     """'vi' hoặc 'en'. Dấu tiếng Việt là tín hiệu tin cậy hơn langdetect với câu ngắn."""
     if VI_CHARS.search(text):
         return "vi"
+    if re.search(r"\b(?:how|what|where|when|which|fees?|please|can I|do I)\b", text, re.I):
+        return "en"
     try:
         from langdetect import DetectorFactory, detect
 
@@ -43,6 +46,22 @@ def detect_question_language(text: str) -> str:
         return "en" if detect(text) == "en" else "vi"
     except Exception:
         return "vi"
+
+
+def no_context_reply(question: str) -> str:
+    """Chỉ xử lý xã giao đơn giản khi không có bằng chứng nghiệp vụ."""
+    text = question.strip().casefold().strip(".,!?… ")
+    if text in {"cảm ơn", "cám ơn", "cảm ơn bạn", "cám ơn bạn"}:
+        return "Không có gì! Mình có thể giúp gì thêm cho bạn?"
+    if text in {"thanks", "thank you"}:
+        return "You're welcome! How else can I help?"
+    if text in {"", "chào", "xin chào", "chào bạn", "bạn là ai"} or re.fullmatch(
+        r"bạn (?:là (?:chatbot|trợ lý) của|thuộc) ngân hàng nào", text
+    ):
+        return f"Xin chào! Mình là trợ lý ảo {BANK_NAME}. Bạn muốn hỏi về dịch vụ nào?"
+    if text in {"hello", "hi", "who are you"}:
+        return f"Hello! I'm the {BANK_NAME} virtual assistant. How can I help?"
+    return NOT_FOUND_EN if detect_question_language(question) == "en" else NOT_FOUND_VI
 
 
 def to_messages(history: list[dict[str, str]], max_turns: int) -> list[BaseMessage]:
@@ -87,6 +106,7 @@ def _doc_info(sd: ScoredDoc) -> dict[str, Any]:
     info = {
         "source": sd.doc.metadata.get("source"),
         "page": sd.doc.metadata.get("page"),
+        "effective_date": sd.doc.metadata.get("effective_date"),
         "chunk": sd.doc.metadata.get("chunk_index"),
         "hybrid": round(sd.hybrid_score, 4),
     }
@@ -114,7 +134,12 @@ class RAGPipeline:
         self.reranker = reranker
         self.rewrite_chain = REWRITE_PROMPT | llm
         self.answer_chain = ANSWER_PROMPT | llm
-        self.last_trace: TurnTrace | None = None
+        # Streamlit dùng chung pipeline đã cache giữa các phiên người dùng.
+        self._trace: ContextVar[TurnTrace | None] = ContextVar("turn_trace", default=None)
+
+    @property
+    def last_trace(self) -> TurnTrace | None:
+        return self._trace.get()
 
     def rewrite(self, question: str, history: list[BaseMessage], trace: TurnTrace) -> str:
         if not history:
@@ -143,7 +168,7 @@ class RAGPipeline:
     def stream(self, question: str, history: list[dict[str, str]]) -> Iterator[str]:
         """Sinh câu trả lời theo từng token. Trace lưu ở self.last_trace sau khi chạy xong."""
         trace = TurnTrace(question=question)
-        self.last_trace = trace
+        self._trace.set(trace)
         t_start = time.perf_counter()
         try:
             msgs = to_messages(history, self.settings.max_history_turns)
@@ -156,12 +181,8 @@ class RAGPipeline:
 
             if not selected:
                 trace.not_found = True
-                if trace.candidates == 0:  # collection rỗng: trả câu có sẵn, không gọi LLM
-                    lang = detect_question_language(question)
-                    yield NOT_FOUND_EN if lang == "en" else NOT_FOUND_VI
-                    return
-                # Reranker loại hết chunk: vẫn gọi LLM với CONTEXT trống để nó chào hỏi /
-                # tự giới thiệu được, còn câu hỏi nghiệp vụ thì từ chối theo quy tắc 2.
+                yield no_context_reply(question)
+                return
 
             t0 = time.perf_counter()
             final_chunk = None
@@ -169,7 +190,7 @@ class RAGPipeline:
                 {
                     "history": msgs,
                     "question": question,
-                    "context": format_context(selected) if selected else NO_RELEVANT_CONTEXT,
+                    "context": format_context(selected),
                 }
             ):
                 final_chunk = chunk if final_chunk is None else final_chunk + chunk

@@ -1,11 +1,12 @@
 import logging
+from contextvars import Context
 
 from langchain_core.documents import Document
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage
 
 from app.chain import RAGPipeline, detect_question_language, format_context, to_messages
-from app.prompts import NOT_FOUND_EN, NOT_FOUND_VI
+from app.prompts import ANSWER_PROMPT, NOT_FOUND_EN, NOT_FOUND_VI
 from app.retriever import ScoredDoc
 
 
@@ -98,3 +99,34 @@ def test_no_history_skips_rewrite(settings):
     assert p.answer("Có bao nhiêu ngày phép năm?", []) == "Có 12 ngày phép năm."
     assert retriever.queries == ["Có bao nhiêu ngày phép năm?"]
     assert "rewrite" not in p.last_trace.latency_ms
+
+
+def test_shared_pipeline_keeps_traces_per_session(settings):
+    pipeline = RAGPipeline(settings, GenericFakeChatModel(messages=iter([])), StubRetriever([]))
+    a, b = Context(), Context()
+    assert a.run(pipeline.answer, "Fees?", []) == NOT_FOUND_EN
+    assert b.run(pipeline.answer, "Phí thẻ?", []) == NOT_FOUND_VI
+    assert a.run(lambda: pipeline.last_trace.question) == "Fees?"
+    assert b.run(lambda: pipeline.last_trace.question) == "Phí thẻ?"
+    assert pipeline.last_trace is None
+
+
+def test_context_is_separate_from_system_instructions():
+    marker = "untrusted document content"
+    messages = ANSWER_PROMPT.format_messages(context=marker, history=[], question="Fees?")
+    assert marker not in messages[0].content
+    assert marker in messages[-2].content
+    assert messages[-1].content == "Fees?"
+
+
+def test_empty_rewrite_uses_original_question_and_records_tokens(settings):
+    llm = GenericFakeChatModel(messages=iter([AIMessage(
+        content=" ", usage_metadata={"input_tokens": 10, "output_tokens": 1, "total_tokens": 11}
+    )]))
+    retriever = StubRetriever([])
+    pipeline = RAGPipeline(settings, llm, retriever)
+    history = [{"role": "user", "content": "Visa"}, {"role": "assistant", "content": "Yes?"}]
+    assert pipeline.answer("What about fees?", history) == NOT_FOUND_EN
+    assert retriever.queries == ["What about fees?"]
+    assert pipeline.last_trace.usage == {"rewrite": {"input": 10, "output": 1}}
+    assert pipeline.last_trace.cost_usd > 0
