@@ -204,8 +204,8 @@ def ingest(
             report.chunks_written += len(chunks)
             report.embedding_tokens += tokens
             logger.info("Đã nạp %s: %d chunk", source, len(chunks))
-        except Exception:
-            logger.exception("Lỗi khi nạp %s", source)
+        except Exception as exc:
+            logger.error("Lỗi khi nạp %s (%s)", source, type(exc).__name__)
             report.failed_files.append(source)
 
     if prune and is_directory and not report.failed_files:
@@ -220,8 +220,8 @@ def ingest(
                 client.delete(collection, points_selector=list(old.point_ids), wait=True)
                 report.removed_files.append(old.source)
                 logger.info("Đã xóa tài liệu không còn tồn tại: %s", old.source)
-            except Exception:
-                logger.exception("Lỗi khi xóa %s", old.source)
+            except Exception as exc:
+                logger.error("Lỗi khi xóa %s (%s)", old.source, type(exc).__name__)
                 report.failed_files.append(old.source)
 
     return report

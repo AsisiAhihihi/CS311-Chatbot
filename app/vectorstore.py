@@ -24,7 +24,7 @@ KNOWN_EMBEDDING_DIMS = {
 def make_client(settings: Settings, timeout: int = 30) -> QdrantClient:
     if settings.qdrant_url == ":memory:":
         return QdrantClient(location=":memory:")
-    return QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key, timeout=timeout)
+    return QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None, timeout=timeout)
 
 
 def make_embeddings(settings: Settings) -> Embeddings:

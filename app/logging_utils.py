@@ -11,13 +11,30 @@ from app.config import Settings
 LOG_FORMAT = "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s"
 
 
+class RedactingFormatter(logging.Formatter):
+    """Lọc giá trị bí mật sau khi ghép cả tham số log và traceback."""
+
+    def __init__(self, settings: Settings):
+        super().__init__(LOG_FORMAT)
+        self._secrets = sorted(
+            (v for v in (settings.openai_api_key, settings.qdrant_api_key, settings.qdrant_url) if v),
+            key=len, reverse=True,
+        )
+
+    def format(self, record: logging.LogRecord) -> str:
+        line = super().format(record)
+        for secret in self._secrets:
+            line = line.replace(secret, "[REDACTED]")
+        return line
+
+
 def setup_logging(settings: Settings) -> None:
     """Cấu hình root logger một lần (an toàn khi Streamlit chạy lại script)."""
     root = logging.getLogger()
     if getattr(root, "_rag_configured", False):
         return
     root.setLevel(settings.log_level.upper())
-    formatter = logging.Formatter(LOG_FORMAT)
+    formatter = RedactingFormatter(settings)
 
     console = logging.StreamHandler()
     console.setFormatter(formatter)
