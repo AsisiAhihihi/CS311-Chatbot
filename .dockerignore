@@ -1,0 +1,10 @@
+.env
+.venv
+.git
+__pycache__
+.pytest_cache
+data
+logs
+qdrant_storage
+eval/results
+.streamlit/secrets*.toml

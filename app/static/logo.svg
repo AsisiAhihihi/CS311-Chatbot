@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 64" role="img" aria-label="TeachBank">
+  <path d="M32 4 C39 10 47 13 55 14 V32 C55 44 46 53 32 60 C18 53 9 44 9 32 V14 C17 13 25 10 32 4Z" fill="#0A6BFF" transform="translate(3 3)"/>
+  <path d="M32 4 C39 10 47 13 55 14 V32 C55 44 46 53 32 60 C18 53 9 44 9 32 V14 C17 13 25 10 32 4Z" fill="#FFFFFF" stroke="#16213E" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M20 23 H44 A7 7 0 0 1 51 30 V36 A7 7 0 0 1 44 43 H30 L22 49 V43 H20 A7 7 0 0 1 13 36 V30 A7 7 0 0 1 20 23Z" fill="#FFFFFF" stroke="#16213E" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="25" cy="33" r="2.2" fill="#16213E"/><circle cx="32" cy="33" r="2.2" fill="#16213E"/><circle cx="39" cy="33" r="2.2" fill="#FF9A4D"/>
+  <text x="74" y="42" font-family="Be Vietnam Pro, Segoe UI, system-ui, sans-serif" font-size="29" font-weight="700" letter-spacing="-0.5"><tspan fill="#16213E">Teach</tspan><tspan fill="#0A6BFF">Bank</tspan></text>
+</svg>

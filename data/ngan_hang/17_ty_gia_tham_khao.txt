@@ -1,0 +1,39 @@
+TỶ GIÁ NGOẠI TỆ THAM KHẢO CỦA TEACHBANK
+=======================================
+
+Quan trọng: Tỷ giá thay đổi liên tục nhiều lần trong ngày theo thị trường. Bảng dưới đây chỉ là tỷ giá tham khảo tại thời điểm 9h00 ngày 01/12/2026, không phải tỷ giá giao dịch hiện tại. Tỷ giá chính thức áp dụng là tỷ giá niêm yết trên www.teachbank.vn (mục "Tỷ giá"), trên ứng dụng TeachBank Mobile hoặc tại quầy ngay tại thời điểm giao dịch. Khi được hỏi "tỷ giá hôm nay", vui lòng tra cứu tại các kênh trên.
+
+Bảng tỷ giá tham khảo (VND)
+
+- Ngoại tệ: USD (mệnh giá 50 – 100); Mua tiền mặt: 26.150; Mua chuyển khoản: 26.180; Bán: 26.480
+- Ngoại tệ: USD (mệnh giá 1 – 20); Mua tiền mặt: 25.950; Mua chuyển khoản: 26.180; Bán: 26.480
+- Ngoại tệ: EUR; Mua tiền mặt: 30.050; Mua chuyển khoản: 30.200; Bán: 31.250
+- Ngoại tệ: GBP; Mua tiền mặt: 34.300; Mua chuyển khoản: 34.500; Bán: 35.600
+- Ngoại tệ: JPY (1 yên); Mua tiền mặt: 168,5; Mua chuyển khoản: 170,0; Bán: 177,5
+- Ngoại tệ: AUD; Mua tiền mặt: 16.900; Mua chuyển khoản: 17.000; Bán: 17.650
+- Ngoại tệ: CAD; Mua tiền mặt: 18.700; Mua chuyển khoản: 18.800; Bán: 19.450
+- Ngoại tệ: SGD; Mua tiền mặt: 19.950; Mua chuyển khoản: 20.050; Bán: 20.750
+- Ngoại tệ: CHF; Mua tiền mặt: 32.300; Mua chuyển khoản: 32.500; Bán: 33.550
+- Ngoại tệ: KRW (1 won); Mua tiền mặt: 17,2; Mua chuyển khoản: 18,1; Bán: 19,6
+- Ngoại tệ: CNY; Mua tiền mặt: 3.580; Mua chuyển khoản: 3.620; Bán: 3.760
+- Ngoại tệ: THB; Mua tiền mặt: 720; Mua chuyển khoản: 745; Bán: 795
+- Ngoại tệ: HKD; Mua tiền mặt: 3.300; Mua chuyển khoản: 3.330; Bán: 3.450
+
+Giải thích các loại tỷ giá
+
+- Mua tiền mặt: giá TeachBank mua ngoại tệ tiền mặt của khách hàng (khách hàng bán ngoại tệ, nhận VND).
+- Mua chuyển khoản: giá TeachBank mua ngoại tệ trên tài khoản, kiều hối chuyển đến (thường cao hơn mua tiền mặt).
+- Bán: giá TeachBank bán ngoại tệ cho khách hàng (khách hàng dùng VND mua ngoại tệ).
+- USD mệnh giá nhỏ (1 – 20 USD) và tiền cũ, rách, mệnh giá ít lưu thông có giá mua thấp hơn.
+
+Quy định khi mua bán
+
+- Bán ngoại tệ cho ngân hàng: không cần chứng minh nguồn gốc.
+- Mua ngoại tệ: cần giấy tờ chứng minh mục đích hợp pháp (du học, chữa bệnh, công tác, du lịch...) – xem "Dịch vụ ngoại tệ, chuyển tiền quốc tế và kiều hối".
+- Mua bán trên TeachBank Mobile: áp dụng cho khách hàng có tài khoản ngoại tệ, tỷ giá chuyển khoản, từ 8h00 đến 16h30 ngày làm việc.
+- Khách hàng giao dịch từ 10.000 USD (hoặc tương đương) có thể đề nghị tỷ giá ưu đãi tại quầy.
+- Tỷ giá quy đổi giao dịch thẻ quốc tế là tỷ giá bán chuyển khoản của TeachBank tại thời điểm giao dịch được quyết toán, cộng phí chuyển đổi ngoại tệ theo hạng thẻ.
+
+Vàng
+
+TeachBank không kinh doanh vàng miếng, vàng trang sức và không cho vay để mua vàng.

@@ -1,0 +1,15 @@
+# Theme "flat ink & block shadow" — xem docs/prompts/ui-style.md
+[theme]
+base = "light"
+primaryColor = "#0A6BFF"
+backgroundColor = "#F2F9FE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#16213E"
+linkColor = "#0A6BFF"
+borderColor = "#16213E"
+baseRadius = "12px"
+font = "'Be Vietnam Pro':https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap"
+headingFontWeights = [700, 700, 700, 700, 700, 700]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"

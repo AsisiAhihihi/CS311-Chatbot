@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bạn">
+  <circle cx="32" cy="32" r="29" fill="#FFEBDC" stroke="#16213E" stroke-width="2"/>
+  <circle cx="32" cy="26" r="9" fill="#FF9A4D" stroke="#16213E" stroke-width="2"/>
+  <path d="M15 50 C17 40 24 37 32 37 C40 37 47 40 49 50" fill="#FFFFFF" stroke="#16213E" stroke-width="2" stroke-linecap="round"/>
+</svg>

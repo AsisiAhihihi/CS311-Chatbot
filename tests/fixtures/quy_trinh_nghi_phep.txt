@@ -1,0 +1,9 @@
+QUY TRÌNH XIN NGHỈ PHÉP
+
+Bước 1: Nhân viên tạo đơn xin nghỉ phép trên hệ thống HRM ít nhất 3 ngày làm việc trước ngày nghỉ.
+
+Bước 2: Quản lý trực tiếp xem xét và phê duyệt đơn trong vòng 2 ngày làm việc.
+
+Bước 3: Phòng Nhân sự cập nhật số ngày phép còn lại và thông báo cho nhân viên qua email.
+
+Mỗi nhân viên chính thức có 12 ngày phép năm. Ngày phép không dùng hết được chuyển sang quý 1 năm sau.

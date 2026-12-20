@@ -1,0 +1,54 @@
+.env
+.venv/
+.vs/
+.vscode/
+.agents/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+qdrant_storage/
+eval/results/*
+!eval/results/.gitkeep
+
+# Đưa bộ tài liệu TeachBank lên GitHub để người xem đồ án tham khảo
+!data/ngan_hang/
+
+.streamlit/secrets*.toml
+frontend/.env.local
+
+# Cấu hình riêng của Claude Code trên máy (đường dẫn .venv cục bộ)
+.claude/
+
+# Tài liệu tham khảo gốc không thuộc repo demo.
+/FULL_RAG_VI (1).pptx
+
+# Các file được khôi phục từ bản travel; giữ trên máy nhưng không đưa vào repo ngân hàng.
+/.github/
+/PUBLIC_WEB.md
+/frontend/
+/pyproject.toml
+/scripts/
+/skills-lock.json
+/src/
+/start-public-backend.cmd
+/start-public-tunnel.cmd
+/start-website.cmd
+/tests/test_advice.py
+/tests/test_api.py
+/tests/test_catalogue.py
+/tests/test_grounding.py
+/tests/test_guardrails.py
+/tests/test_rag.py
+/tests/test_travel.py
+/tools/cloudflared.exe
