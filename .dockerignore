@@ -1,10 +1,12 @@
-.env
-.venv
-.git
-__pycache__
-.pytest_cache
-data
-logs
-qdrant_storage
-eval/results
-.streamlit/secrets*.toml
+# Send only application code, evaluation inputs and tests to the builder.
+**
+!requirements.txt
+!requirements-dev.txt
+!.streamlit/config.toml
+!app/*.py
+!app/static/*.svg
+!tests/*.py
+!tests/fixtures/**
+!eval/*.py
+!eval/*.jsonl
+!eval/results/.gitkeep

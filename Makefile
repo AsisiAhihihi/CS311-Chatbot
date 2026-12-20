@@ -1,7 +1,7 @@
 .PHONY: up down logs ingest reingest test eval
 
 up:        ## Build và chạy app + Qdrant
-	docker compose up -d --build
+	docker compose up -d --build --wait
 
 down:
 	docker compose down
@@ -10,7 +10,7 @@ logs:
 	docker compose logs -f app
 
 ingest:    ## Nạp tài liệu mới / đã thay đổi trong data/
-	docker compose run --rm app python -m app.ingest --path data/ --prune
+	docker compose run --rm app python -m app.ingest --path data/
 
 reingest:  ## Xóa collection và nạp lại toàn bộ
 	docker compose run --rm app python -m app.ingest --path data/ --recreate

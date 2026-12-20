@@ -56,23 +56,55 @@ Rewrite question → hybrid retrieval → rerank → context → OpenAI
 
 - Docker Desktop and Docker Compose
 - An OpenAI API key
-- About 2 GB of RAM or more; the reranker and BM25 models are downloaded on first use
+- Allow at least 2 GB of RAM for the services and several GB of free disk space for the Docker build and model cache. The first run needs internet access for BM25 and the local reranker. Set `RERANK_ENABLED=false` to reduce memory use.
+- OpenAI charges may apply for indexing, chat and live evaluations. Use only the synthetic documents provided for this demo.
 
 ### Start on Windows PowerShell
 
 ```powershell
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
 Set `OPENAI_API_KEY` in `.env`, save the file, and run:
 
 ```powershell
-docker compose up -d --build
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose ps
 docker compose run --rm app python -m app.ingest --path data/
 ```
 
-Open [http://localhost:8501](http://localhost:8501). On macOS/Linux, use `cp .env.example .env` instead of `Copy-Item`.
+Open [http://localhost:8501](http://localhost:8501). On macOS/Linux, create the file with `cp -n .env.example .env` and edit it with your preferred editor. A healthy container means the service is reachable. Check the ingestion summary for zero failed files, then use **Kiểm tra lại** in the UI if it was open during indexing.
+
+### Running and stopping the services
+
+```powershell
+docker compose logs --tail 100 app qdrant
+docker compose logs -f app
+# Press Ctrl+C to exit the log viewer
+docker compose down
+```
+
+Compose exposes the app and Qdrant only on this machine. If a port is busy, set `APP_PORT` or `QDRANT_PORT` in `.env` and use the new port on the host. Inside Compose, the app connects to `http://qdrant:6333`. The default health endpoints are [Streamlit](http://localhost:8501/_stcore/health) and [Qdrant](http://localhost:6333/readyz).
+
+The app reads `data/` through a read-only mount. Compose preserves `qdrant_storage/`, `logs/`, `eval/results/` and the named `model_cache` volume across normal restarts. Rebuild with `docker compose up -d --build --wait` after changing code. To run the offline suite in the built image use `docker compose run --rm --no-deps app python -m pytest -q`.
+
+### Docker Desktop without shared folders
+
+Use this alternative when Docker Desktop cannot mount the project directory. It stores documents, logs, evaluation results and the index in separate Docker volumes. The following PowerShell commands use the same `.env` and ports as above. Run one mode at a time.
+
+```powershell
+$demo = @('-p','teachbank-demo','-f','docker-compose.yml','-f','docker-compose.demo.yml')
+docker compose @demo up -d --build --wait
+docker compose @demo cp ./data/ngan_hang app:/app/data/
+docker compose @demo exec app python -m app.ingest --path data/
+docker compose @demo logs --tail 50 app
+# After the demo
+docker compose @demo down
+```
+
+Repeat the copy and ingestion steps after editing the sample documents. Run `docker compose @demo exec app python -m pytest -q` to check the copied samples without calling OpenAI.
 
 ### Demo questions
 

@@ -1,0 +1,17 @@
+# Use together with docker-compose.yml for a demo without host bind mounts.
+# Copy the sample folder into the data volume as described in README.md.
+services:
+  qdrant:
+    volumes:
+      - demo_qdrant:/qdrant/storage
+  app:
+    volumes:
+      - demo_data:/app/data
+      - demo_logs:/app/logs
+      - demo_results:/app/eval/results
+
+volumes:
+  demo_qdrant:
+  demo_data:
+  demo_logs:
+  demo_results:

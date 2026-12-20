@@ -274,6 +274,7 @@ def main() -> None:
     )
     if report.failed_files:
         logger.warning("File lỗi: %s", ", ".join(report.failed_files))
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -24,6 +24,21 @@ def _setup_data(tmp_path: Path) -> Path:
     return data
 
 
+def test_cli_returns_nonzero_on_partial_failure(tmp_path, monkeypatch, settings):
+    from app import ingest as cli
+
+    monkeypatch.setattr("sys.argv", ["ingest", "--path", str(tmp_path)])
+    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    for name in ("setup_logging", "make_client", "make_embeddings", "make_sparse_embeddings"):
+        monkeypatch.setattr(cli, name, Mock())
+    monkeypatch.setattr(cli, "count_chunks", Mock(return_value=2))
+    report = cli.IngestReport(added_files=["ok.txt"], failed_files=["bad.txt"])
+    monkeypatch.setattr(cli, "ingest", Mock(return_value=report))
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 1
+
+
 def test_ingest_is_idempotent(tmp_path, settings, client, embeddings, sparse):
     data = _setup_data(tmp_path)
 
