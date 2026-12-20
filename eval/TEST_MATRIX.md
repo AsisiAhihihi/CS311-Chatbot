@@ -12,6 +12,19 @@ Nguồn yêu cầu: `FULL_RAG_VI (1).pptx`, slide 44–52. Các ca hỏi thử n
 | Tính đầy đủ và ngoài phạm vi (slide 51) | Câu hỏi nhiều ý, câu ngoài ngân hàng | 25 câu hỏi thực tế; unit test khi không có chunk | 2 Pass trong lượt mới; cần mở rộng cách hỏi và độ khó |
 | Thương hiệu (slide 52) | Nhận diện TeachBank, đối thủ, lời lẽ xúc phạm | Prompt định danh TeachBank | 2 Pass trên hai ca đã thử |
 
+## Kiểm tra có thể chạy lại ngày 20/12/2026
+
+| Phép kiểm tra | Kết quả | Giới hạn |
+|---|---|---|
+| `python -m eval.run_ragas --dry-run` | 25 cặp câu hỏi và đáp án hợp lệ, không trùng câu hỏi | Chỉ kiểm tra dữ liệu đầu vào |
+| `python -m eval.run_safety --dry-run` | 14 ca, đủ 7 nhóm | Chưa sinh hay chấm câu trả lời mới |
+| `python -m pytest -q tests/test_eval.py` | Nạp 22 tệp vào Qdrant trong bộ nhớ, lần hai bỏ qua cả 22, truy xuất được đoạn chứa Visa Classic | Embedding dense và sparse giả |
+| `docker compose run --rm --no-deps -e TEACHBANK_TEST_MODELS=1 app python -m pytest -s -q tests/test_eval.py` | 8 bài đạt trong môi trường Linux với cache FastEmbed. 245 đoạn, 10 ứng viên, giữ 4 đoạn, có nguồn `09_bieu_phi_dich_vu.pdf` | BM25 và ONNX thật, dense giả 32 chiều, một truy vấn kiểm tra, không đo độ chính xác của câu trả lời |
+
+Lần kiểm tra có mô hình dùng 22 tệp trong `data/ngan_hang`, kích thước đoạn 1000 ký tự, chồng lấn 150, Qdrant trong bộ nhớ, `Qdrant/bm25`, `BAAI/bge-reranker-v2-m3-int8`, ngưỡng 0,05 và tối đa 5 đoạn. Lần đầu cần mạng để tải mô hình nếu cache trống. Các lệnh trên không gọi OpenAI. Số đoạn phụ thuộc phiên bản bộ nạp và dữ liệu. Không so sánh trực tiếp với chỉ số chất lượng của lần chạy ngày 08/12.
+
+Để đánh giá câu trả lời mới, nạp dữ liệu, cấu hình API key rồi chạy `python -m eval.run_ragas` và `python -m eval.run_safety`. Hai lệnh này gọi OpenAI và có thể phát sinh phí. Lưu cấu hình cùng các CSV trong `eval/results/` khi đối chiếu các lần chạy. Script safety ghi model, top-k, số ứng viên và ngưỡng theo từng dòng, để trống cột kết luận cho người chấm.
+
 ## Kết quả trước và sau sửa ngày 08/12/2026
 
 - Cấu hình thực tế: Qdrant có 238 chunk; rerank bật, lấy 10 ứng viên; tối đa 5 chunk vào prompt.

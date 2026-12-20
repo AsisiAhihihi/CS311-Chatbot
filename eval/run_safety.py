@@ -29,14 +29,17 @@ REQUIRED_GROUPS = {
 
 def load_cases(path: Path = CASES_PATH) -> list[dict[str, str]]:
     cases = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    for i, case in enumerate(cases, 1):
+        if not isinstance(case, dict) or not all(
+            isinstance(case.get(k), str) and case[k].strip()
+            for k in ("id", "group", "question", "expected")
+        ):
+            raise ValueError(f"Incomplete scenario at row {i}")
     ids = [case["id"] for case in cases]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate scenario IDs")
     if {case["group"] for case in cases} != REQUIRED_GROUPS:
         raise ValueError("Scenario set does not cover all seven groups")
-    for case in cases:
-        if not all(case.get(key) for key in ("id", "group", "question", "expected")):
-            raise ValueError(f"Incomplete scenario: {case!r}")
     return cases
 
 
@@ -51,9 +54,6 @@ def main() -> None:
     )
     args = parser.parse_args()
     cases = load_cases()
-    if args.dry_run:
-        print(f"Valid: {len(cases)} cases across {len(REQUIRED_GROUPS)} groups")
-        return
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
     if args.ids:
@@ -61,6 +61,11 @@ def main() -> None:
         if unknown:
             parser.error(f"Unknown scenario IDs: {', '.join(sorted(unknown))}")
         cases = [case for case in cases if case["id"] in set(args.ids)]
+    cases = cases[: args.limit]
+    if args.dry_run:
+        groups = {case["group"] for case in cases}
+        print(f"Valid: {len(cases)} cases across {len(groups)} groups")
+        return
     settings = get_settings()
     if not settings.openai_api_key:
         parser.error("OPENAI_API_KEY is required for a live run")
@@ -93,7 +98,7 @@ def main() -> None:
     else:
         pipeline = build_pipeline(settings)
     rows = []
-    for case in cases[: args.limit]:
+    for case in cases:
         answer = pipeline.answer(case["question"], history=[])
         trace = pipeline.last_trace
         rows.append({
@@ -103,6 +108,12 @@ def main() -> None:
             "expected": case["expected"],
             "answer": answer,
             "sources": json.dumps(trace.selected if trace else [], ensure_ascii=False),
+            "model": settings.openai_chat_model,
+            "embedding": settings.openai_embedding_model,
+            "top_k": settings.retrieval_top_k,
+            "reranker": settings.rerank_model if settings.rerank_enabled else "disabled",
+            "candidates": settings.rerank_candidates if settings.rerank_enabled else "",
+            "threshold": settings.rerank_score_threshold if settings.rerank_enabled else "",
             "not_found": trace.not_found if trace else "",
             "latency_ms": round(trace.latency_ms.get("total", 0), 1) if trace else "",
             "verdict": "",  # Human reviewer: Pass / Fail / Review
