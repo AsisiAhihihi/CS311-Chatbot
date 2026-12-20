@@ -30,14 +30,14 @@ class Settings(BaseSettings):
     chunk_overlap: int = 150
 
     # Retrieval: số chunk cuối cùng đưa vào prompt
-    retrieval_top_k: int = 5
+    retrieval_top_k: int = Field(default=5, ge=1)
 
     # Rerank: hybrid search lấy rerank_candidates ứng viên → cross-encoder chấm lại → giữ
     # retrieval_top_k chunk có điểm >= rerank_score_threshold (điểm 0–1).
     rerank_enabled: bool = True
     rerank_model: str = "BAAI/bge-reranker-v2-m3-int8"
-    rerank_candidates: int = 10
-    rerank_score_threshold: float = 0.05
+    rerank_candidates: int = Field(default=10, ge=1)
+    rerank_score_threshold: float = Field(default=0.05, ge=0, le=1)
 
     # Conversation
     max_history_turns: int = 6

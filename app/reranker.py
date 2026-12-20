@@ -19,6 +19,14 @@ from app.retriever import ScoredDoc
 logger = logging.getLogger(__name__)
 
 
+def _sigmoid(logit: float) -> float:
+    """Điểm liên quan 0–1, tránh tràn exp ngay cả với logit âm rất lớn."""
+    if not math.isfinite(logit):
+        raise ValueError("Model rerank trả về logit không hữu hạn")
+    z = math.exp(-abs(logit))
+    return 1 / (1 + z) if logit >= 0 else z / (1 + z)
+
+
 class CrossEncoder(Protocol):
     def score(self, query: str, texts: Sequence[str]) -> list[float]:
         """Điểm liên quan 0–1 cho từng (query, text), cùng thứ tự với texts."""
@@ -38,7 +46,7 @@ class FastEmbedCrossEncoder:
         if not texts:
             return []
         logits = self.model.rerank(query, list(texts))
-        return [1 / (1 + math.exp(-float(x))) for x in logits]  # logit → xác suất 0–1
+        return [_sigmoid(float(x)) for x in logits]
 
 
 class Reranker:
@@ -49,10 +57,15 @@ class Reranker:
 
     def rerank(self, query: str, docs: list[ScoredDoc]) -> list[ScoredDoc]:
         """Sắp xếp lại theo điểm rerank, bỏ chunk dưới ngưỡng, giữ tối đa top_n chunk."""
+        if not docs:
+            return []
         scores = self.encoder.score(query, [d.doc.page_content for d in docs])
-        scored = [replace(d, rerank_score=s) for d, s in zip(docs, scores, strict=True)]
+        scored = [
+            replace(d, rerank_score=s) for d, s in zip(docs, scores, strict=True)
+            if self.score_threshold <= s <= 1.0
+        ]
         scored.sort(key=lambda d: d.rerank_score, reverse=True)
-        return [d for d in scored if d.rerank_score >= self.score_threshold][: self.top_n]
+        return scored[: self.top_n]
 
 
 def build_reranker(settings: Settings) -> Reranker | None:
