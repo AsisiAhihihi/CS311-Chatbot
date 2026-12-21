@@ -20,7 +20,7 @@ Các mức phí, lãi suất, điều kiện và ngày trong dữ liệu chỉ l
 
 [Nội dung nguồn Markdown](../tools/bank_docs/content/) có thể chỉnh sửa; [cấu hình ngân hàng](../tools/bank_docs/bank_config.json) tách riêng các giá trị như tên ngân hàng khỏi nội dung. [Bộ tạo tài liệu](../tools/bank_docs/build.py) thay placeholder bằng cấu hình và xuất tài liệu.
 
-[Bộ câu hỏi đánh giá](../eval/dataset.jsonl) lưu câu hỏi và câu trả lời tham chiếu; [các tình huống an toàn](../eval/safety_cases.jsonl) bổ sung kiểm tra giới hạn. Đây là dữ liệu thử nghiệm, không phải thông tin khách hàng thật.
+Các câu hỏi mẫu bên dưới là điểm khởi đầu để xây dựng [bộ đánh giá và kiểm thử an toàn ở issue #8](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/8).
 
 Để cập nhật bộ mẫu, chỉnh sửa Markdown hoặc cấu hình rồi chạy `python tools/bank_docs/build.py` từ thư mục gốc. Mặc định mỗi tài liệu xuất theo định dạng trong front matter vào `data/ngan_hang/`. Dùng `--out <thu_muc>` để kiểm tra ở thư mục riêng hoặc `--format all` để tạo cả ba định dạng; tránh nạp các bản trùng vào cùng chỉ mục. Nạp lại chỉ mục là bước riêng. Bộ tạo cần `python-docx` và `reportlab` trong [requirements-dev.txt](../requirements-dev.txt).
 

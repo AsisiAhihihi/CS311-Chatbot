@@ -1,4 +1,4 @@
-.PHONY: up down logs ingest reingest test eval
+.PHONY: up down logs ingest reingest test
 
 up:        ## Build và chạy app + Qdrant
 	docker compose up -d --build --wait
@@ -17,6 +17,3 @@ reingest:  ## Xóa collection và nạp lại toàn bộ
 
 test:
 	docker compose run --rm --no-deps app python -m pytest -q
-
-eval:      ## Chấm điểm RAGAS (tốn token OpenAI)
-	docker compose run --rm app python -m eval.run_ragas
