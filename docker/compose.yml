@@ -5,7 +5,7 @@ services:
     ports:
       - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
     volumes:
-      - ./qdrant_storage:/qdrant/storage
+      - ../qdrant_storage:/qdrant/storage
     healthcheck:
       # Image qdrant không có curl/wget; dùng bash /dev/tcp để kiểm tra endpoint
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q 200 <&3'"]
@@ -14,9 +14,11 @@ services:
       retries: 20
 
   app:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     restart: unless-stopped
-    env_file: .env
+    env_file: ../.env
     environment:
       QDRANT_URL: http://qdrant:6333
     ports:
@@ -25,9 +27,9 @@ services:
       qdrant:
         condition: service_healthy
     volumes:
-      - ./data:/app/data:ro
-      - ./logs:/app/logs
-      - ./eval/results:/app/eval/results
+      - ../data:/app/data:ro
+      - ../logs:/app/logs
+      - ../eval/results:/app/eval/results
       # Cache BM25 và cross-encoder giữa các lần chạy.
       - model_cache:/models
 

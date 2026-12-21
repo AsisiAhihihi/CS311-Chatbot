@@ -1,6 +1,6 @@
 # Thư viện tối thiểu để chạy giao diện chatbot trên Streamlit Community Cloud.
 # (Streamlit Cloud ưu tiên file requirements nằm cùng thư mục với app/ui.py.)
-# Bộ đầy đủ cho ingest/eval/test nằm ở requirements.txt và requirements-dev.txt ở thư mục gốc.
+# Bộ đầy đủ cho ingest/eval/test nằm ở requirements/base.txt và requirements/dev.txt.
 langchain-core==1.8.5
 langchain-openai==1.8.5
 langchain-qdrant==1.2.0

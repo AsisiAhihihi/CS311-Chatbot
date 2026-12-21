@@ -1,7 +1,7 @@
 # Send only application code, evaluation inputs and tests to the builder.
 **
-!requirements.txt
-!requirements-dev.txt
+!requirements/
+!requirements/*.txt
 !.streamlit/config.toml
 !app/*.py
 !app/static/*.svg

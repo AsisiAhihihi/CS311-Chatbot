@@ -22,7 +22,7 @@ Các mức phí, lãi suất, điều kiện và ngày trong dữ liệu chỉ l
 
 Các câu hỏi mẫu bên dưới là điểm khởi đầu để xây dựng [bộ đánh giá và kiểm thử an toàn ở issue #8](https://github.com/AsisiAhihihi/CS311-Chatbot/issues/8).
 
-Để cập nhật bộ mẫu, chỉnh sửa Markdown hoặc cấu hình rồi chạy `python tools/bank_docs/build.py` từ thư mục gốc. Mặc định mỗi tài liệu xuất theo định dạng trong front matter vào `data/ngan_hang/`. Dùng `--out <thu_muc>` để kiểm tra ở thư mục riêng hoặc `--format all` để tạo cả ba định dạng; tránh nạp các bản trùng vào cùng chỉ mục. Nạp lại chỉ mục là bước riêng. Bộ tạo cần `python-docx` và `reportlab` trong [requirements-dev.txt](../requirements-dev.txt).
+Để cập nhật bộ mẫu, chỉnh sửa Markdown hoặc cấu hình rồi chạy `python tools/bank_docs/build.py` từ thư mục gốc. Mặc định mỗi tài liệu xuất theo định dạng trong front matter vào `data/ngan_hang/`. Dùng `--out <thu_muc>` để kiểm tra ở thư mục riêng hoặc `--format all` để tạo cả ba định dạng; tránh nạp các bản trùng vào cùng chỉ mục. Nạp lại chỉ mục là bước riêng. Bộ tạo cần `python-docx` và `reportlab` trong [requirements/dev.txt](../requirements/dev.txt).
 
 ## Câu hỏi đại diện và nguồn
 

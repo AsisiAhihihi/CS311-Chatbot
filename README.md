@@ -50,6 +50,6 @@ The sample documents are in [`data/ngan_hang/`](data/ngan_hang/). Their editable
 | Reranking | FastEmbed and a cross-encoder, `app/reranker.py` |
 | Document ingestion | `app/loaders.py`, `app/ingest.py` |
 | Tests | `tests/` |
-| Packaging | `Dockerfile`, `docker-compose.yml` |
+| Packaging | `docker/Dockerfile`, `docker/compose.yml` |
 
 See [`docs/SCOPE_KNOWLEDGE_BASE.md`](docs/SCOPE_KNOWLEDGE_BASE.md) for the chatbot's scope and sample knowledge base.

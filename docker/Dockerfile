@@ -8,8 +8,8 @@ ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install -r requirements.txt -r requirements-dev.txt
+COPY requirements/ ./requirements/
+RUN pip install -r requirements/base.txt -r requirements/dev.txt
 
 # ---------- Stage 2: runtime ----------
 FROM ${PYTHON_IMAGE}
