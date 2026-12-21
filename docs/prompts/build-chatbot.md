@@ -128,7 +128,6 @@ Tất cả tên model, tham số retrieval, URL Qdrant phải cấu hình đư�
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt       # pin version
-├── Makefile               # up, down, ingest, test, eval
 └── README.md
 ```
 

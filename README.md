@@ -61,22 +61,6 @@ Compose exposes the app and Qdrant only on this machine. If a port is busy, set 
 
 The app reads `data/` through a read-only mount. Compose preserves `qdrant_storage/`, `logs/`, `eval/results/` and the named `model_cache` volume across normal restarts. Rebuild with `docker compose up -d --build --wait` after changing code. To run the offline suite in the built image use `docker compose run --rm --no-deps app python -m pytest -q`.
 
-### Docker Desktop without shared folders
-
-Use this alternative when Docker Desktop cannot mount the project directory. It stores documents, logs, evaluation results and the index in separate Docker volumes. The following PowerShell commands use the same `.env` and ports as above. Run one mode at a time.
-
-```powershell
-$demo = @('-p','teachbank-demo','-f','docker-compose.yml','-f','docker-compose.demo.yml')
-docker compose @demo up -d --build --wait
-docker compose @demo cp ./data/ngan_hang app:/app/data/
-docker compose @demo exec app python -m app.ingest --path data/
-docker compose @demo logs --tail 50 app
-# After the demo
-docker compose @demo down
-```
-
-Repeat the copy and ingestion steps after editing the sample documents. Run `docker compose @demo exec app python -m pytest -q` to run the offline backend tests.
-
 ### Repeat ingestion and migration
 
 **Use separate Qdrant collections for independent datasets.** File and directory IDs depend only on normalized absolute paths. They cannot distinguish hosts, containers, or different volumes mounted at the same path. Two deployments using `/app/data` in a shared collection could overwrite or prune each other's points. Keep mount paths stable within each dataset. Ingestion keeps the original relative `source` for citations, so distinct paths can share a display name.
