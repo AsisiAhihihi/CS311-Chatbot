@@ -4,24 +4,7 @@ TeachBank RAG Chatbot is a document-grounded assistant for a fictional bank. It 
 
 ## Overview
 
-```mermaid
-flowchart LR
-    subgraph INGEST[Document processing]
-        A[PDF, DOCX, TXT] --> B[Load and normalize]
-        B --> C[Split by section]
-        C --> D[Dense embeddings and BM25]
-        D --> E[(Qdrant)]
-    end
-    subgraph CHAT[Question answering]
-        F[Question and conversation history] --> G[Rewrite follow-up question]
-        G --> H[Hybrid retrieval]
-        E --> H
-        H --> I[Rerank passages]
-        I --> J[Build context]
-        J --> K[Language model]
-        K --> L[Answer]
-    end
-```
+![TeachBank RAG architecture showing document indexing and question answering](docs/images/architecture-overview.png)
 
 ## Document processing
 
