@@ -1,0 +1,182 @@
+[
+  {
+    "id": "qa-01",
+    "language": "vi",
+    "topic": "gioi_thieu",
+    "question": "Ngân hàng TMCP TeachBank được thành lập năm nào, trụ sở chính ở đâu và mã SWIFT là gì?",
+    "ground_truth": "Ngân hàng TMCP TeachBank được thành lập năm 1993, trụ sở chính tại Số 88 Láng Hạ, phường Láng, Thành phố Hà Nội và có mã SWIFT là TEACVNVX.",
+    "expected_sources": ["01_gioi_thieu_ngan_hang.pdf"],
+    "must_contain": ["1993", "88 Láng Hạ", "TEACVNVX"]
+  },
+  {
+    "id": "qa-02",
+    "language": "vi",
+    "topic": "tai_khoan",
+    "question": "Mở tài khoản thanh toán tại quầy khác gì mở online về giới hạn giao dịch?",
+    "ground_truth": "Mở tài khoản tại quầy không bị giới hạn 100 triệu đồng/tháng như một số hạn chế của kênh mở trực tuyến. Từ 01/01/2025 theo Thông tư 17/2024/TT-NHNN, khách hàng cá nhân cần hoàn thành đối chiếu giấy tờ tùy thân và sinh trắc học để giao dịch điện tử.",
+    "expected_sources": ["02_tai_khoan_thanh_toan.docx"],
+    "must_contain": ["100 triệu", "sinh trắc học"]
+  },
+  {
+    "id": "qa-03",
+    "language": "vi",
+    "topic": "tai_khoan",
+    "question": "Những trường hợp nào không được mở tài khoản thanh toán online tại TeachBank?",
+    "ground_truth": "Không được mở tài khoản online gồm: người chưa thành niên, người hạn chế hoặc mất năng lực hành vi dân sự, người có khó khăn trong nhận thức/làm chủ hành vi; khách hàng mở tài khoản chung; người nước ngoài chưa có tài khoản định danh điện tử (VNeID).",
+    "expected_sources": ["02_tai_khoan_thanh_toan.docx"],
+    "must_contain": ["chưa thành niên", "tài khoản chung", "nước ngoài"]
+  },
+  {
+    "id": "qa-04",
+    "language": "vi",
+    "topic": "tiet_kiem",
+    "question": "Số tiền gửi tối thiểu của tiết kiệm online trên TeachBank Mobile và tiết kiệm tại quầy là bao nhiêu?",
+    "ground_truth": "Tiết kiệm online trên TeachBank Mobile có số tiền gửi tối thiểu 500.000 VND (kỳ hạn 1 đến 36 tháng), còn tiết kiệm có kỳ hạn truyền thống tại quầy tối thiểu 1.000.000 VND hoặc 100 USD (kỳ hạn 1 tuần đến 60 tháng).",
+    "expected_sources": ["03_tien_gui_tiet_kiem.pdf"],
+    "must_contain": ["500.000", "1.000.000"]
+  },
+  {
+    "id": "qa-05",
+    "language": "vi",
+    "topic": "lai_suat",
+    "question": "Lãi suất tiết kiệm online kỳ hạn 12 tháng lĩnh lãi cuối kỳ của TeachBank là bao nhiêu?",
+    "ground_truth": "Theo Biểu lãi suất tiền gửi áp dụng từ ngày 01/12/2026, lãi suất tiết kiệm VND online trên TeachBank Mobile kỳ hạn 12 tháng lĩnh lãi cuối kỳ là 6,40%/năm (tại quầy là 6,20%/năm). Lãi suất tham khảo có thể thay đổi và mức chính thức là mức niêm yết tại ngày giao dịch.",
+    "expected_sources": ["04_bieu_lai_suat.txt"],
+    "must_contain": ["6,40", "01/12/2026"]
+  },
+  {
+    "id": "qa-06",
+    "language": "vi",
+    "topic": "lai_suat",
+    "question": "Lãi suất tiết kiệm tại quầy kỳ hạn 6 tháng và 24 tháng lĩnh lãi cuối kỳ là bao nhiêu?",
+    "ground_truth": "Theo Biểu lãi suất áp dụng từ ngày 01/12/2026, lãi suất tiết kiệm VND tại quầy lĩnh lãi cuối kỳ là 5,50%/năm cho kỳ hạn 6 tháng và 6,40%/năm cho kỳ hạn 24 tháng. Số liệu mang tính tham khảo và có thể thay đổi theo thời điểm giao dịch.",
+    "expected_sources": ["04_bieu_lai_suat.txt"],
+    "must_contain": ["5,50", "6,40", "01/12/2026"]
+  },
+  {
+    "id": "qa-07",
+    "language": "vi",
+    "topic": "the",
+    "question": "Tôi bị mất thẻ TeachBank thì phải làm gì ngay?",
+    "ground_truth": "Khách hàng cần khóa thẻ ngay trên ứng dụng TeachBank Mobile (mục Thẻ → Khóa thẻ) hoặc gọi tổng đài 1900 1234 (24/7), sau đó đề nghị phát hành lại thẻ trên ứng dụng hoặc tại quầy.",
+    "expected_sources": ["05_the_ngan_hang.docx"],
+    "must_contain": ["Khóa thẻ", "1900 1234"]
+  },
+  {
+    "id": "qa-08",
+    "language": "vi",
+    "topic": "khoan_vay",
+    "question": "Vay mua nhà tại TeachBank được vay tối đa bao nhiêu phần trăm và thời hạn tối đa bao lâu?",
+    "ground_truth": "Vay mua nhà, đất, căn hộ tại TeachBank có số tiền vay tối đa 75% nhu cầu vốn và không quá 70% giá trị tài sản bảo đảm do TeachBank định giá; thời hạn vay tối đa 30 năm (dự án liên kết đến 35 năm), ân hạn gốc tối đa 24 tháng.",
+    "expected_sources": ["06_cho_vay_ca_nhan.pdf"],
+    "must_contain": ["75%", "70%", "30 năm"]
+  },
+  {
+    "id": "qa-09",
+    "language": "vi",
+    "topic": "ngan_hang_so",
+    "question": "Theo Quyết định 2345/QĐ-NHNN, khi nào giao dịch trên TeachBank Mobile phải xác thực sinh trắc học?",
+    "ground_truth": "Từ 01/07/2024 theo Quyết định 2345/QĐ-NHNN, phải xác thực sinh trắc học khuôn mặt khi giao dịch chuyển tiền/thanh toán trực tuyến trên 10 triệu đồng/lần, khi tổng giá trị giao dịch trong ngày vượt 20 triệu đồng (giao dịch đầu tiên vượt ngưỡng), và khi đăng nhập ứng dụng lần đầu trên thiết bị mới hoặc đổi thiết bị.",
+    "expected_sources": ["07_ngan_hang_so.docx"],
+    "must_contain": ["10 triệu", "20 triệu", "thiết bị mới"]
+  },
+  {
+    "id": "qa-10",
+    "language": "vi",
+    "topic": "chuyen_tien",
+    "question": "Chuyển tiền trong ứng dụng TeachBank Mobile (nội bộ và Napas 247) có mất phí không?",
+    "ground_truth": "Chuyển khoản nội bộ TeachBank, chuyển nhanh Napas 247 và chuyển thường liên ngân hàng trên kênh số (TeachBank Mobile và TeachBank iBanking) đều miễn phí. Riêng chuyển nhanh Napas 247 có hạn mức tối đa 499.999.999 đồng/giao dịch.",
+    "expected_sources": ["08_chuyen_tien.txt"],
+    "must_contain": ["Miễn phí", "Napas 247"]
+  },
+  {
+    "id": "qa-11",
+    "language": "vi",
+    "topic": "phi",
+    "question": "Phí quản lý tài khoản thanh toán VND và phí đóng tài khoản trong 12 tháng đầu là bao nhiêu?",
+    "ground_truth": "Theo Biểu phí dịch vụ hiệu lực từ 01/12/2026, phí quản lý tài khoản VND là 11.000 đồng/tháng nếu số dư bình quân dưới 2.000.000 đồng (miễn phí từ 2.000.000 đồng trở lên). Phí đóng tài khoản trong 12 tháng kể từ ngày mở là 50.000 đồng (miễn phí sau 12 tháng). Mức phí chưa bao gồm VAT trừ khi có ghi chú.",
+    "expected_sources": ["09_bieu_phi_dich_vu.pdf"],
+    "must_contain": ["11.000", "2.000.000", "50.000", "01/12/2026"]
+  },
+  {
+    "id": "qa-12",
+    "language": "vi",
+    "topic": "khieu_nai",
+    "question": "Khách hàng có thể gửi yêu cầu tra soát, khiếu nại qua những kênh nào của TeachBank?",
+    "ground_truth": "Khách hàng có thể gửi tra soát/khiếu nại qua ứng dụng TeachBank Mobile (Hỗ trợ → Tra soát/Khiếu nại, 24/7), tổng đài 1900 1234 (24/7), email cskh@teachbank.vn từ email đã đăng ký, trực tiếp tại quầy giao dịch hoặc gửi văn bản.",
+    "expected_sources": ["11_khieu_nai_tra_soat.txt"],
+    "must_contain": ["TeachBank Mobile", "1900 1234", "cskh@teachbank.vn"]
+  },
+  {
+    "id": "qa-13",
+    "language": "vi",
+    "topic": "uu_tien",
+    "question": "Điều kiện để đạt hạng khách hàng ưu tiên Priority Gold và Priority Platinum là gì?",
+    "ground_truth": "Priority Gold yêu cầu tổng số dư bình quân 3 tháng gần nhất từ 1 tỷ đến dưới 3 tỷ đồng (hoặc dư nợ vay có tài sản bảo đảm từ 3 tỷ đồng và tổng số dư từ 300 triệu đồng). Priority Platinum yêu cầu từ 3 tỷ đến dưới 10 tỷ đồng (hoặc dư nợ vay từ 8 tỷ đồng và tổng số dư từ 1 tỷ đồng).",
+    "expected_sources": ["19_khach_hang_uu_tien.pdf"],
+    "must_contain": ["1 tỷ", "3 tỷ", "10 tỷ"]
+  },
+  {
+    "id": "qa-14",
+    "language": "vi",
+    "topic": "hoa_don",
+    "question": "Thanh toán hóa đơn điện nước trên TeachBank Mobile có mất phí không và làm gì nếu sau 2 ngày nhà cung cấp chưa ghi nhận?",
+    "ground_truth": "Thanh toán hóa đơn trên TeachBank Mobile là miễn phí. Nếu hóa đơn đã thanh toán nhưng nhà cung cấp chưa ghi nhận sau 2 ngày làm việc, khách hàng gửi yêu cầu tra soát ngay trên ứng dụng TeachBank Mobile.",
+    "expected_sources": ["22_thanh_toan_vi_diem_thuong.txt"],
+    "must_contain": ["miễn phí", "tra soát"]
+  },
+  {
+    "id": "qa-15",
+    "language": "en",
+    "topic": "english_guide",
+    "question": "What documents do foreign customers need to open a TeachBank payment account at a branch?",
+    "ground_truth": "Foreigners legally residing in Vietnam need a valid passport, a valid Vietnamese visa, temporary residence card, or proof of visa exemption, and a Vietnamese mobile phone number registered in their name.",
+    "expected_sources": ["15_english_customer_guide.pdf"],
+    "must_contain": ["passport", "visa", "phone"]
+  },
+  {
+    "id": "qa-16",
+    "language": "en",
+    "topic": "english_guide",
+    "question": "Can a foreigner open a TeachBank account online via the mobile app?",
+    "ground_truth": "Online account opening via the TeachBank Mobile app is only available to foreigners who already have a Vietnamese electronic identification account (VNeID). Otherwise, foreign customers need to visit a TeachBank branch.",
+    "expected_sources": ["15_english_customer_guide.pdf"],
+    "must_contain": ["VNeID", "branch"]
+  },
+  {
+    "id": "qa-17",
+    "language": "en",
+    "topic": "english_guide",
+    "question": "What is TeachBank's SWIFT/BIC code and 24/7 hotline for callers from abroad?",
+    "ground_truth": "TeachBank's SWIFT/BIC code is TEACVNVX, and the 24/7 hotline is +84 24 3999 1234 from abroad (or 1900 1234 inside Vietnam).",
+    "expected_sources": ["15_english_customer_guide.pdf", "01_gioi_thieu_ngan_hang.pdf"],
+    "must_contain": ["TEACVNVX", "+84 24 3999 1234"]
+  },
+  {
+    "id": "qa-18",
+    "language": "en",
+    "topic": "english_guide",
+    "question": "When is facial biometric verification required for online transfers in Vietnam at TeachBank?",
+    "ground_truth": "Online transfers above 10 million VND per transaction, or once the daily total exceeds 20 million VND, require facial biometric verification in the TeachBank Mobile app. Foreign customers register biometric data at a branch with their passport.",
+    "expected_sources": ["15_english_customer_guide.pdf", "07_ngan_hang_so.docx"],
+    "must_contain": ["10 million", "20 million"]
+  },
+  {
+    "id": "qa-19",
+    "language": "en",
+    "topic": "english_guide",
+    "question": "What is the foreign transaction fee for a TeachBank Visa Debit card and what should I do if I lose it?",
+    "ground_truth": "The TeachBank Visa Debit card has a 2.5% foreign transaction fee. If you lose your card, lock it immediately in TeachBank Mobile (Card → Lock card) or call 1900 1234.",
+    "expected_sources": ["15_english_customer_guide.pdf", "05_the_ngan_hang.docx"],
+    "must_contain": ["2.5%", "1900 1234"]
+  },
+  {
+    "id": "qa-20",
+    "language": "en",
+    "topic": "bao_hiem",
+    "question": "Is purchasing insurance mandatory when applying for a loan at TeachBank?",
+    "ground_truth": "No. Purchasing insurance through TeachBank is completely voluntary and does not affect loan approval, card issuance, savings, or any other banking service. TeachBank acts only as a distribution agent.",
+    "expected_sources": ["20_bao_hiem.docx"],
+    "must_contain": ["voluntary", "loan"]
+  }
+]
